@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="socialTitle socialDesc">
+  <title id="socialTitle">agent-memory — local-first memory for AI agents</title>
+  <desc id="socialDesc">A dark card with the agent-memory wordmark, the tagline Markdown notes in, hybrid search out, zero idle VRAM, and the repository URL github.com/aqa03009-ux/agent-memory.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b12"/>
+      <stop offset="0.55" stop-color="#0a111c"/>
+      <stop offset="1" stop-color="#0b1524"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#34e0d0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101b2e" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#0b1422" stop-opacity="0.96"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#34e0d0" stop-opacity="0.26"/>
+      <stop offset="0.55" stop-color="#5b8cff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#5b8cff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#8fb4ff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <ellipse cx="180" cy="110" rx="380" ry="230" fill="url(#glow)"/>
+  <ellipse cx="1110" cy="560" rx="360" ry="240" fill="url(#glow)" opacity="0.8"/>
+  <rect x="0" y="0" width="1280" height="4" fill="url(#accent)" opacity="0.9"/>
+
+  <!-- left: wordmark and pitch -->
+  <g font-family="Inter, DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="92" y="158" font-size="13" fill="#34e0d0" letter-spacing="5.4" font-weight="600">LOCAL-FIRST MEMORY</text>
+    <text x="86" y="264" font-size="82" font-weight="600" fill="#eef4ff" letter-spacing="-2.8">agent-memory</text>
+    <text x="92" y="322" font-size="29" fill="#c9d8ef" letter-spacing="-0.4">Markdown notes in. Hybrid search out.</text>
+    <text x="92" y="360" font-size="18" fill="#8aa3c0">Zero idle VRAM. No cloud. One SQLite index.</text>
+
+    <!-- repository pill -->
+    <g>
+      <rect x="92" y="410" width="566" height="58" rx="29" fill="#0d1626" stroke="#2b3f5e" stroke-width="1.2"/>
+      <circle cx="124" cy="439" r="5" fill="#34e0d0"/>
+      <text x="146" y="445" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="17" fill="#9fc0ff">github.com/aqa03009-ux/agent-memory</text>
+    </g>
+
+    <!-- small badges -->
+    <g font-size="12" letter-spacing="1.4">
+      <rect x="92" y="500" width="62" height="32" rx="16" fill="#101b2e" stroke="#2b3f5e"/>
+      <text x="123" y="521" text-anchor="middle" fill="#8aa3c0">MIT</text>
+      <rect x="166" y="500" width="122" height="32" rx="16" fill="#101b2e" stroke="#2b3f5e"/>
+      <text x="227" y="521" text-anchor="middle" fill="#8aa3c0">PYTHON 3.10+</text>
+      <rect x="300" y="500" width="86" height="32" rx="16" fill="#101b2e" stroke="#2b3f5e"/>
+      <text x="343" y="521" text-anchor="middle" fill="#8aa3c0">SQLITE</text>
+      <rect x="398" y="500" width="108" height="32" rx="16" fill="#101b2e" stroke="#2b3f5e"/>
+      <text x="452" y="521" text-anchor="middle" fill="#8aa3c0">MCP STDIO</text>
+    </g>
+
+    <text x="92" y="592" font-size="13" fill="#56708e" letter-spacing="2.4">MARKDOWN · FTS5 · VECTORS · RRF</text>
+  </g>
+
+  <!-- right: vault card -->
+  <g font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace">
+    <rect x="818" y="134" width="374" height="366" rx="22" fill="#000000" opacity="0.45" filter="url(#blur)"/>
+    <rect x="812" y="128" width="374" height="366" rx="22" fill="url(#card)" stroke="#2b3f5e" stroke-width="1.2"/>
+    <path d="M834 128h330a22 22 0 0 1 22 22v3H812v-3a22 22 0 0 1 22-22Z" fill="#101b2e"/>
+    <rect x="812" y="128" width="374" height="5" rx="2.5" fill="url(#accent)" opacity="0.8"/>
+
+    <text x="848" y="178" font-family="Inter, DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#56708e" letter-spacing="3.2">THE VAULT</text>
+    <circle cx="1146" cy="174" r="4.5" fill="#34e0d0"/>
+    <text x="1134" y="178" text-anchor="end" font-family="Inter, DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#34e0d0" letter-spacing="1.6">LOCAL</text>
+
+    <text x="848" y="222" font-size="19" font-weight="600" fill="#eef4ff">vault/</text>
+
+    <g font-size="15" fill="#c9d8ef" xml:space="preserve">
+      <text x="848" y="264"><tspan fill="#56708e">├──&#160;</tspan>00-index.md</text>
+      <text x="848" y="294"><tspan fill="#56708e">├──&#160;</tspan><tspan fill="#9fc0ff">decisions/</tspan></text>
+      <text x="848" y="324"><tspan fill="#56708e">├──&#160;</tspan><tspan fill="#9fc0ff">setups/</tspan></text>
+      <text x="848" y="354"><tspan fill="#56708e">├──&#160;</tspan><tspan fill="#9fc0ff">sessions/</tspan></text>
+      <text x="848" y="384"><tspan fill="#56708e">├──&#160;</tspan>relations.md</text>
+      <text x="848" y="414"><tspan fill="#56708e">└──&#160;</tspan><tspan fill="#5b8cff">.vectors/</tspan></text>
+      <text x="848" y="444"><tspan fill="#56708e">&#160;&#160;&#160;&#160;└──&#160;</tspan><tspan fill="#34e0d0">memory.db</tspan></text>
+    </g>
+
+    <circle cx="854" cy="479" r="3" fill="#34e0d0"/>
+    <text x="866" y="484" font-family="Inter, DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#8aa3c0">the index is disposable; the Markdown is not</text>
+  </g>
+</svg>

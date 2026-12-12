@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-labelledby="demoTitle demoDesc">
+  <title id="demoTitle">agent-memory — terminal demo</title>
+  <desc id="demoDesc">Real output from a temporary copy of the example vault with the full semantic install and the default Qwen model. Reindex embeds 5 notes, then a confident keyword search for "lazy model" returns the example decision in 0.00 seconds with mode=fts and the model not opened.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b12"/>
+      <stop offset="0.55" stop-color="#0a111c"/>
+      <stop offset="1" stop-color="#0b1524"/>
+    </linearGradient>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1422"/>
+      <stop offset="1" stop-color="#080e18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#34e0d0" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#5b8cff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#5b8cff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#8fb4ff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="520" fill="url(#bg)"/>
+  <rect width="1100" height="520" fill="url(#grid)"/>
+  <ellipse cx="150" cy="90" rx="300" ry="180" fill="url(#glow)"/>
+  <ellipse cx="980" cy="470" rx="280" ry="170" fill="url(#glow)" opacity="0.75"/>
+
+  <!-- shadow + terminal window -->
+  <rect x="40" y="38" width="1020" height="456" rx="18" fill="#000000" opacity="0.5" filter="url(#blur)"/>
+  <rect x="28" y="22" width="1044" height="476" rx="16" fill="url(#window)" stroke="#2b3f5e" stroke-width="1.2"/>
+  <path d="M28 38a16 16 0 0 1 16-16h1012a16 16 0 0 1 16 16v22H28Z" fill="#101b2e"/>
+  <line x1="28" y1="60" x2="1072" y2="60" stroke="#1d2c44" stroke-width="1"/>
+
+  <g>
+    <circle cx="56" cy="41" r="5.5" fill="#ff5f57" opacity="0.9"/>
+    <circle cx="78" cy="41" r="5.5" fill="#febc2e" opacity="0.9"/>
+    <circle cx="100" cy="41" r="5.5" fill="#28c840" opacity="0.9"/>
+    <text x="550" y="45" text-anchor="middle" font-family="Inter, DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#8aa3c0" letter-spacing="0.4">agent-memory — terminal demo</text>
+    <text x="1044" y="45" text-anchor="end" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="10" fill="#56708e" letter-spacing="1.2">FTS5 + LAZY EMBEDDINGS</text>
+  </g>
+
+  <g xml:space="preserve" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="0">
+    <text x="60" y="100"><tspan fill="#34e0d0">$</tspan><tspan fill="#eef4ff"> ./memory.py reindex</tspan></text>
+    <text x="60" y="122"><tspan fill="#5b8cff">[memory]</tspan><tspan fill="#8aa3c0"> 5 md scanned | 0 current | 5 new | 0 changed | 0 deleted | 0 media</tspan></text>
+    <text x="60" y="144"><tspan fill="#5b8cff">[memory]</tspan><tspan fill="#9fe8df"> reindex complete: 5 documents (5 text embedded this pass), fts=5 dim=256 -&gt; vault/.vectors/memory.db</tspan></text>
+    <text x="60" y="166"><tspan fill="#5b8cff">[memory]</tspan><tspan fill="#8aa3c0"> the model leaves with the process: VRAM is free again.</tspan></text>
+    <text x="60" y="210"><tspan fill="#34e0d0">$</tspan><tspan fill="#eef4ff"> ./memory.py search &quot;lazy model&quot;</tspan></text>
+    <text x="60" y="232"><tspan fill="#5b8cff">[memory]</tspan><tspan fill="#8aa3c0"> search: mode=fts | fts=2 (confidence=1.00) vector=0 | 0.00s (model not opened)</tspan></text>
+    <text x="60" y="276"><tspan fill="#6ea8ff" font-weight="600">=== Example decision — lazy model lifecycle [decisions/example-decision.md] (rrf=0.0164) ===</tspan></text>
+    <text x="60" y="298"><tspan fill="#7f96b4">kind=decisions | tags=#decision #architecture #resources | links=tag:architecture, tag:decision, tag:resources,</tspan></text>
+    <text x="60" y="320"><tspan fill="#7f96b4">  wikilink:00-index, wikilink:setups/example-setup</tspan></text>
+    <text x="60" y="342"><tspan fill="#c9d8ef"># Example decision — lazy model lifecycle  tags: #decision #architecture #resources  **Date:** 2026-01-01 **Status:** accepted</tspan></text>
+    <text x="60" y="364"><tspan fill="#c9d8ef">  ## Context  The machine has 16 GB of RAM and a GPU shared with other workloads (training, speech, video). Keeping a 0.6B</tspan></text>
+    <text x="60" y="386"><tspan fill="#c9d8ef">  embedding model resident costs roughly 2.4 GB of RAM in float32 and, on the GPU path, ~2.5 GB of VRAM.  ## Decision  The</tspan></text>
+    <text x="60" y="408"><tspan fill="#c9d8ef">  embedding model is loaded **pe...</tspan></text>
+    <text x="60" y="430"><tspan fill="#9fe8df">sections: Context | Decision | Consequences</tspan></text>
+    <text x="60" y="452"><tspan fill="#8aa3c0">--&gt; full note: memory.py show &quot;decisions/example-decision.md&quot;</tspan></text>
+  </g>
+</svg>

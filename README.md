@@ -23,6 +23,7 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#usage">Usage</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
   <a href="#mcp-server">MCP</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#design-notes">Design notes</a>
@@ -30,6 +31,10 @@
 
 > **The idea:** your notes are the database. The index is disposable. The
 > embedding model is loaded on demand and released, not a resident service.
+
+<p align="center">
+  <img src="docs/demo.svg" alt="Terminal demo: with the full semantic install, reindex embeds 5 notes, then a confident keyword search for lazy model returns the example decision in milliseconds without opening the model" width="100%">
+</p>
 
 ---
 
@@ -51,7 +56,7 @@ Agent memory usually fails in one of three ways:
 | Idle cost | 0 | service + storage | **0 — model unloaded** |
 | Semantic search | ✗ | ✓ | **✓ on demand** |
 | Works offline | ✓ | ✗ | **✓** |
-| Setup | none | account + SDK | **one script** |
+| Setup | none | account + SDK | **pipx or one script** |
 | Human-editable | ✓ | ✗ | **✓** |
 
 ## Highlights
@@ -61,13 +66,20 @@ Agent memory usually fails in one of three ways:
 | 🧠 | **Hybrid retrieval** | FTS5 BM25 + vectors, fused with Reciprocal Rank Fusion |
 | 🪶 | **Token-cheap output** | Snippet + section headings by default; full text on request |
 | 🔋 | **Zero idle cost** | The model is loaded per command and dies with the process |
-| ⚡ | **Keyword fast path** | Confident keyword hits never open the model (~0.01 s) |
+| ⚡ | **Keyword fast path** | Confident keyword hits never open the model; results come back in milliseconds |
 | 🔁 | **Incremental** | Only changed files are embedded; a no-op run opens nothing |
 | 🧱 | **Crash-resistant** | OOM halves the batch instead of failing the reindex |
 | 🕸️ | **Link graph** | `[[wikilinks]]` and `#tags` become `relations.md` |
 | 📥 | **Session handoffs** | `open` / `claim` give agents a claim-once work queue |
 | 🔌 | **MCP server** | 8 tools over stdio, JSON-RPC 2.0, no SDK |
-| 🖼️ | **Optional media** | Images, audio, and video with a multimodal encoder |
+| 🖼️ | **Optional media** | Images work with a multimodal model; audio and video are experimental and not in the default install |
+
+**Media is optional.** Images work with a multimodal embedding model. Audio and
+video are experimental; video is encoded from up to 32 frames at 1 fps and needs
+roughly 5 GB of VRAM. The media path uses `pillow`, `soundfile`, and `librosa`,
+plus a system `ffmpeg` binary for video, and media vectors share one space with
+text. It is not part of the default install — setup, commands, and caveats are
+in the [media guide](docs/media.md).
 
 ## How it works
 
@@ -93,7 +105,9 @@ flowchart LR
    blobs; the query is embedded with the model's instruction prefix.
 4. **Fusion.** RRF (`k = 60`) merges both rankings without comparable scores.
 
-That is why a typical lookup returns in **~0.01–0.2 s** and costs **no VRAM**.
+A confident keyword lookup returns in milliseconds and costs **no VRAM**. A
+semantic lookup pays the model load once per CLI process, then runs the vector
+search; see [Benchmarks](#benchmarks) for what that means in wall-clock time.
 
 ## Quick start
 
@@ -111,8 +125,29 @@ export AGENT_MEMORY_VAULT="$PWD/examples/vault"
 ./memory.py status
 ```
 
-The first `reindex` downloads the embedding model (~1.2 GB) and embeds the
-notes. Later runs only touch changed files.
+The checkout above installs the semantic stack, so the first `reindex` downloads
+the embedding model (~1.2 GB) and embeds the notes. Later runs only touch
+changed files.
+
+### Install the CLI with pipx
+
+To install the package without cloning:
+
+```bash
+pipx install "git+https://github.com/aqa03009-ux/agent-memory.git"
+agent-memory --version
+```
+
+The base install has no embedding stack. `agent-memory reindex` still builds the
+FTS5 keyword index (keyword fallback), and `agent-memory search "query" --fts`
+never opens a model. Add the semantic extra when you want vectors:
+
+```bash
+pipx install --force "agent-memory[semantic] @ git+https://github.com/aqa03009-ux/agent-memory.git"
+```
+
+The console script has the same subcommands as `./memory.py`. Both
+`agent-memory --version` and `./memory.py --version` report the engine version.
 
 > If you have an accelerator, install its torch build **before**
 > `pip install -r requirements.txt` (see the GPU / ROCm notes below). The
@@ -141,11 +176,12 @@ For ROCm, install the matching torch build first, then
 
 | Command | What it does |
 |---|---|
+| `memory.py --version` | Print the engine version |
 | `memory.py reindex` | Scan the vault, embed new/changed notes |
 | `memory.py reindex --force` | Rebuild the whole index |
 | `memory.py reindex --dim 512` | Change the MRL dimension (forces a full rebuild) |
-| `memory.py reindex --with-images` | Also embed `assets/images/*` |
-| `memory.py reindex --with-audio` / `--with-video` | Media embeddings (needs a multimodal model) |
+| `memory.py reindex --with-images` | Also embed `assets/images/*` (multimodal model) |
+| `memory.py reindex --with-audio` / `--with-video` | Experimental audio/video embeddings — see the [media guide](docs/media.md) |
 | `memory.py search "query"` | Hybrid search, token-cheap summary |
 | `memory.py search "query" --full --top 5` | Full text, five results |
 | `memory.py search "query" --semantic` | Force semantic retrieval |
@@ -191,6 +227,50 @@ tags: #setup #search #local
 
 Details here. Link related notes with [[decisions/example-decision]].
 ```
+
+## Benchmarks
+
+`bench.py` measures the wall-clock time of a **fresh `memory.py search`
+subprocess**, including interpreter startup and, in semantic mode, lazy model
+loading. That is the latency an agent pays per CLI command; the in-process
+vector math is not the expensive part.
+
+```bash
+./bench.py --mode fts --runs 20
+./bench.py --mode semantic --runs 5
+./bench.py --mode both --runs 10 --json
+```
+
+`--mode` accepts `fts`, `semantic`, or `both`; `--runs` is the number of
+subprocesses per query; `--top` sets the result count; `--query` can be repeated;
+`--json` emits machine-readable output. Point `AGENT_MEMORY_VAULT` at a test
+vault (for example, `examples/vault`) for reproducible runs. `fts` works with the
+base install; `semantic` and `both` need the semantic extra and an embedding
+model.
+
+Expect two different shapes:
+
+- **Keyword (`fts`)** — milliseconds of in-process search, plus normal Python
+  startup. No model is loaded.
+- **Semantic** — every run pays the model load, so wall-clock time is seconds,
+  not milliseconds, on CPU. The vector search itself is fast; the lifecycle is
+  the cost.
+
+**Environment:** Linux (CachyOS), Ryzen 7 5700X, 16 GB RAM, Python 3.11.18, CPU
+float32, with `Qwen/Qwen3-Embedding-0.6B` (dim 256), using
+`./bench.py --mode both --runs 3 --top 3` (three queries per run, n=9 samples):
+
+<!-- bench:start -->
+
+| Vault | Notes | `fts` median | `fts` p95 | `semantic` median | `semantic` p95 |
+|---|---:|---:|---:|---:|---:|
+| `examples/vault` | 5 | 37 ms | 39 ms | 10.9 s | 11.5 s |
+| reference vault | 375 | 42 ms | 43 ms | 10.9 s | 11.2 s |
+
+<!-- bench:end -->
+
+Semantic runs are dominated by per-process CPU model loading; the 375-note
+reference vault barely changes keyword latency.
 
 ## MCP server
 
@@ -249,8 +329,11 @@ Details here. Link related notes with [[decisions/example-decision]].
 </details>
 
 The model is loaded inside the tool call and unloaded when the call ends, so an
-idle MCP server holds no model in memory. Set `AGENT_MEMORY_MCP_KEEP_WARM=1` if
-you prefer to keep it warm between calls.
+idle MCP server holds no model in memory.
+
+On CPU, a semantic MCP tool call also pays the model load (about 10 s for the
+0.6B model); keyword-confident searches avoid it, and
+`AGENT_MEMORY_MCP_KEEP_WARM=1` keeps it warm.
 
 ## Session handoffs
 
@@ -304,12 +387,14 @@ vectors live in a different space.
   keyword mode. If a vector is stale, it is dropped rather than silently kept.
 - **One reindex at a time.** A `flock` on `reindex.lock` prevents
   plugin-triggered background runs from stepping on each other.
-- **All vault paths are contained.** `show`, `add`, and `claim` resolve their
-  arguments and reject absolute paths or `..` traversal, so a prompt-injected
-  note cannot turn an MCP tool into an arbitrary file read or write.
-- **Long notes are indexed in full.** Embeddings cover the first 4,000
-  characters, which is deliberate for note-sized documents; for books, split
-  them into notes.
+- **Vault paths are contained.** `show`, `add --to`, `claim`, and the MCP
+  tools resolve vault targets and reject absolute paths or `..` traversal, so a
+  prompt-injected note cannot turn a memory tool into an arbitrary file read or
+  write.
+- **Full-text covers the whole note; vectors are truncated.** The FTS5 index
+  stores the entire note, while only the embedding input is truncated to the
+  first 4,000 characters. That is deliberate for note-sized documents; for
+  books, split them into notes.
 
 ## Limitations
 
@@ -317,13 +402,22 @@ vectors live in a different space.
   network.
 - FTS5 requires a Python build of SQLite with FTS5 enabled (most Linux distros
   are fine).
-- Media embeddings need a multimodal model (e.g. `google/embeddinggemma-2`)
-  plus `pillow`, `soundfile`, `librosa`, and `ffmpeg`. The text path does not.
-  Text and media share one vector space, so switching models requires a full
-  reindex.
-- Tested on Linux with Python 3.11 and 3.12 (CI runs 3.12), using
-  Qwen3-Embedding-0.6B. The design is model-agnostic, but the MRL and
-  instruction defaults are Qwen-specific.
+- Media embeddings are optional. Images work with a multimodal model; audio and
+  video are experimental. Media support uses `pillow`, `soundfile`, and
+  `librosa`; video also needs a system `ffmpeg`. The default Qwen model is
+  text-only. Text and media share one vector space, so switching models requires
+  a full reindex. See the [media guide](docs/media.md).
+- Tested on Linux with Python 3.10–3.14 through the CI matrix: the keyword smoke
+  test runs on all five versions, and the semantic smoke test runs on 3.12 with
+  a small model. The release defaults use Qwen3-Embedding-0.6B. The design is
+  model-agnostic, but the MRL and instruction defaults are Qwen-specific.
+
+## Project
+
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Media guide](docs/media.md)
 
 ## License
 

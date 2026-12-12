@@ -1,0 +1,70 @@
+name: Feature request
+description: Propose a focused improvement to the CLI, indexing, search, MCP, media, or docs.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the proposal narrow enough to review. Explain the problem first,
+        then the smallest change that would solve it.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: I want to filter search results by folder without post-processing the output.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior, flag, environment variable, or API you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, workarounds, or tools you tried.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI
+        - Indexing and search
+        - MCP server
+        - Media indexing
+        - Packaging and install
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Examples, prior art, or a sketch of the expected output.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and the README before opening this request.
+          required: true
+        - label: This keeps the local-first, single-file, standard-library-first design.
+          required: true
+        - label: I am willing to open a pull request for this change.
+          required: false

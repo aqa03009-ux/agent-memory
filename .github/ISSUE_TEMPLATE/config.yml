@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/aqa03009-ux/agent-memory/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Setup, usage, and configuration
+    url: https://github.com/aqa03009-ux/agent-memory#readme
+    about: Read the README before filing a usage question.
+  - name: Contributing guide
+    url: https://github.com/aqa03009-ux/agent-memory/blob/main/CONTRIBUTING.md
+    about: Development setup, tests, style, and pull request expectations.
