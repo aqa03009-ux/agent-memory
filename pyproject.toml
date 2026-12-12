@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-memory"
+dynamic = ["version"]
+description = "Local-first Markdown memory for AI agents with hybrid FTS5 and optional semantic search"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "aqa03009-ux" }]
+keywords = [
+    "ai-agents",
+    "agent-memory",
+    "local-first",
+    "markdown",
+    "sqlite",
+    "fts5",
+    "embeddings",
+    "semantic-search",
+    "mcp",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing :: Markup",
+]
+dependencies = []
+
+[project.optional-dependencies]
+semantic = ["sentence-transformers>=3.0", "numpy>=1.26"]
+media = ["pillow>=10.0", "soundfile>=0.12", "librosa>=0.10"]
+
+[project.scripts]
+agent-memory = "memory:main"
+
+[project.urls]
+Homepage = "https://github.com/aqa03009-ux/agent-memory"
+Repository = "https://github.com/aqa03009-ux/agent-memory"
+Issues = "https://github.com/aqa03009-ux/agent-memory/issues"
+Changelog = "https://github.com/aqa03009-ux/agent-memory/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+py-modules = ["memory"]
+
+[tool.setuptools.dynamic]
+version = {attr = "memory.__version__"}

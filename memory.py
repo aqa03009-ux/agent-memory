@@ -25,7 +25,7 @@ Commands:
 import argparse, gc, os, re, sqlite3, sys, hashlib, time, json, math
 from pathlib import Path
 
-__version__ = "2.2"
+__version__ = "2.3"
 
 
 def _env_path(name, default):
@@ -1238,22 +1238,31 @@ def cmd_status(args):
 def main():
     ap = argparse.ArgumentParser(
         description=f"Local-first memory vault for AI agents (v{__version__})")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("reindex")
+    r = sub.add_parser("reindex", help="rebuild the index (keyword + optional embeddings)")
     r.add_argument("--dim", type=int, default=DIM, help=f"embedding dimension (default {DIM})")
     r.add_argument("--with-images", action="store_true", help="also embed assets/images/* (needs a multimodal model)")
     r.add_argument("--with-audio", action="store_true", help="embed assets/audio/* with a real audio encoder (experimental)")
     r.add_argument("--with-video", action="store_true", help="embed assets/videos/* with 1 fps frames (VRAM ~5GB, experimental)")
     r.add_argument("--force", action="store_true", help="ignore the cache and re-embed the whole vault")
-    s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--top", type=int, default=3); s.add_argument("--full", action="store_true")
+    s = sub.add_parser("search", help="search notes (keyword first, semantic when needed)")
+    s.add_argument("query")
+    s.add_argument("--top", type=int, default=3, help="number of results to show (default 3)")
+    s.add_argument("--full", action="store_true", help="print full note text instead of summaries")
     s.add_argument("--semantic", action="store_true", help="force the semantic stream (loads the model)")
     s.add_argument("--fts", dest="fts_only", action="store_true", help="keyword search only (never opens the model)")
-    l = sub.add_parser("list"); l.add_argument("--tag", default="")
-    a = sub.add_parser("add"); a.add_argument("--title", required=True); a.add_argument("--tags", default="")
+    l = sub.add_parser("list", help="list indexed notes")
+    l.add_argument("--tag", default="")
+    a = sub.add_parser("add", help="add a Markdown note to the vault")
+    a.add_argument("--title", required=True); a.add_argument("--tags", default="")
     a.add_argument("--file", required=True); a.add_argument("--to", default="daily")
-    sh = sub.add_parser("show"); sh.add_argument("path")
+    sh = sub.add_parser("show", help="print a full note")
+    sh.add_argument("path")
     la = sub.add_parser("last", help="newest session handoff notes"); la.add_argument("--n", type=int, default=1); la.add_argument("--chars", type=int, default=3000)
-    sub.add_parser("graph"); sub.add_parser("assets"); sub.add_parser("status")
+    sub.add_parser("graph", help="write the wikilink and tag graph to relations.md")
+    sub.add_parser("assets", help="inventory media under assets/")
+    sub.add_parser("status", help="show index, model, and resource status")
     sub.add_parser("mcp", help="stdio MCP server (8 tools: search/show/list/add/last/open/claim/status)")
     op = sub.add_parser("open", help="open (unclaimed) handoff notes"); op.add_argument("--n", type=int, default=5)
     cl = sub.add_parser("claim", help="claim a handoff note"); cl.add_argument("path")
