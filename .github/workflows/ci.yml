@@ -8,14 +8,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Syntax check
         run: python -m py_compile memory.py
@@ -52,3 +60,45 @@ jobs:
             ./memory.py claim sessions/2026-01-01-example-handoff.md
           AGENT_MEMORY_VAULT=/tmp/vault AGENT_MEMORY_DB=/tmp/vault/.vectors/memory.db \
             ./memory.py open | grep -q "no open handoff notes"
+
+  semantic:
+    runs-on: ubuntu-latest
+    env:
+      AGENT_MEMORY_VAULT: /tmp/vault
+      AGENT_MEMORY_DB: /tmp/vault/.vectors/memory.db
+      # Tiny 384-dim model keeps CI fast; the Qwen query instruction is only
+      # applied when the model id contains "qwen", so clear it here.
+      AGENT_MEMORY_MODEL: sentence-transformers/paraphrase-MiniLM-L3-v2
+      AGENT_MEMORY_DIM: "384"
+      AGENT_MEMORY_QUERY_INSTRUCT: ""
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install CPU torch
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Copy example vault
+        run: cp -r examples/vault /tmp/vault
+
+      - name: Reindex with the small embedding model
+        run: ./memory.py reindex
+
+      - name: Semantic search returns the expected note
+        run: |
+          ./memory.py search "lazy model" --semantic --top 3 > /tmp/semantic.txt 2>&1
+          grep -q "Example decision" /tmp/semantic.txt
+          # mode=hybrid proves the vectors were used (a silent FTS fallback would be mode=fts)
+          grep -q "mode=hybrid" /tmp/semantic.txt
+
+      - name: Assert vectors were created
+        run: |
+          ./memory.py status | tee /tmp/status.txt
+          grep -q "vectors=5" /tmp/status.txt
