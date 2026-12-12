@@ -14,3 +14,8 @@ __pycache__/
 .obsidian/cache/
 .obsidian/plugins/
 .trash/
+
+# Packaging artifacts
+build/
+dist/
+*.egg-info/
